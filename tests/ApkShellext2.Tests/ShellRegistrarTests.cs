@@ -306,8 +306,47 @@ namespace ApkShellext2.Tests
             Assert.That(Value(inproc, "Assembly"), Is.EqualTo(assembly.FullName));
             Assert.That(Value(inproc, "RuntimeVersion"), Is.EqualTo("v4.0.30319"));
             Assert.That(Value(inproc, "ThreadingModel"), Is.EqualTo("Both"), "the shipping handlers are Both; Apartment would break Explorer's reentrant calls");
-            Assert.That(Value(inproc, "CodeBase"), Is.EqualTo(new Uri(ProductDllPath).AbsoluteUri));
+            Assert.That(Value(inproc, "CodeBase"), Is.EqualTo(RegasmCodeBase(ProductDllPath)));
             Assert.That(Value(inproc, "Assembly", _mirrorRoot), Is.EqualTo(assembly.FullName), "the mirror carries the same server registration");
+        }
+
+        /// <summary>
+        /// The recommended install folder, C:\Program Files\ApkShellext2, has a space in it. The CLR
+        /// probes CodeBase without unescaping it, so a "Program%20Files" value names a folder that
+        /// does not exist and every handler silently fails to load. CodeBase must keep the space,
+        /// the way regasm /codebase writes it, in the InprocServer32 key and the version subkey.
+        /// </summary>
+        [Test]
+        public void RegisterWritesAnUnescapedCodeBaseForAPathWithASpace()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "ApkShellext2 CodeBase " + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try
+            {
+                string dll = Path.Combine(folder, "ApkShellext2.dll");
+                File.Copy(ProductDllPath, dll);
+                RegistrationApi.Register("User", dll, SandboxOptions());
+
+                string version = AssemblyName.GetAssemblyName(dll).Version.ToString();
+                string inproc = @"CLSID\" + IconHandlerClsid + @"\InprocServer32";
+                foreach (string key in new[] { inproc, inproc + @"\" + version })
+                {
+                    string codeBase = Value(key, "CodeBase");
+                    Assert.That(codeBase, Is.EqualTo(RegasmCodeBase(dll)), "CodeBase of " + key);
+                    Assert.That(codeBase, Does.Not.Contain("%20"), "the CLR does not unescape CodeBase: " + key);
+                    Assert.That(codeBase, Does.Contain(" CodeBase "), "the space in the folder name is kept: " + key);
+                }
+            }
+            finally
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+
+        /// <summary>The CodeBase shape regasm /codebase writes: file:///, forward slashes, no escaping.</summary>
+        private static string RegasmCodeBase(string path)
+        {
+            return "file:///" + Path.GetFullPath(path).Replace('\\', '/');
         }
 
         [Test]
