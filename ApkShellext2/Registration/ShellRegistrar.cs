@@ -62,7 +62,7 @@ namespace ApkShellext2.Registration {
                 throw new InvalidOperationException("The assembly '" + fullPath + "' has no full name.");
             }
             Version version = assembly.Version ?? new Version(0, 0, 0, 0);
-            string codeBase = new Uri(fullPath).AbsoluteUri;
+            string codeBase = CodeBaseOf(fullPath);
 
             RegistrationOptions effective = options ?? RegistrationOptions.ForScope(scope);
             RegistryWriter writer = new RegistryWriter(effective.Target.Hive, effective.Target.View);
@@ -188,6 +188,25 @@ namespace ApkShellext2.Registration {
         //  COM server registration (the regasm /codebase shape)
         //  -------------------------------------------------------------------------------------
 
+        /// <summary>
+        /// The <c>CodeBase</c> value for <paramref name="fullPath"/>, in the form
+        /// <c>regasm /codebase</c> writes: <c>file:///C:/Program Files/ApkShellext2/ApkShellext2.dll</c>,
+        /// forward slashes and no percent escaping. The CLR does not unescape this value when it
+        /// probes it, so the escaped form <see cref="Uri.AbsoluteUri"/> produces
+        /// (<c>Program%20Files</c>) names a folder that does not exist: every handler then fails to
+        /// load from an install path that contains a space, such as the recommended
+        /// <c>C:\Program Files\ApkShellext2</c>.
+        /// </summary>
+        internal static string CodeBaseOf(string fullPath) {
+            if (string.IsNullOrEmpty(fullPath)) {
+                throw new ArgumentException("A full path is required.", nameof(fullPath));
+            }
+            string forward = fullPath.Replace('\\', '/');
+            //  A UNC path (\\server\share\...) becomes file://server/share/..., a drive path
+            //  becomes file:///C:/...; regasm writes the same two shapes.
+            return forward.StartsWith("//", StringComparison.Ordinal) ? "file:" + forward : "file:///" + forward;
+        }
+        
         //  -------------------------------------------------------------------------------------
         //  Leftovers of the first generation install
         //  -------------------------------------------------------------------------------------
