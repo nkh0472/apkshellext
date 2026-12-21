@@ -2,7 +2,7 @@
 
 [![release](https://img.shields.io/badge/release_4.2.0-blue)](https://github.com/nkh0472/apkshellext/releases)
 [![.NET](https://img.shields.io/badge/.NET_Framework-4.8-512BD4)](#build-from-source)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -115,4 +115,7 @@ The project stands on these open-source works:
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2015 Jingang Guo, KK; Copyright (c) 2023 1595901624; Copyright (c) 2026 nkh0472.
+This repository is dual-licensed:
+
+- **MITNC-1.0** ([LICENSE](LICENSE)) — original contributions by nkh0472 (2026 onward).
+- **MIT** ([LICENSE-MIT](LICENSE-MIT)) — code inherited from the original ApkShellext2 project (Copyright (c) 2015 Jingang Guo, KK; Copyright (c) 2023 1595901624) and releases up to and including 4.2.0 (Copyright (c) 2026 nkh0472). The original copyright notices are preserved in [LICENSE-MIT](LICENSE-MIT).

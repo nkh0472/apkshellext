@@ -2,7 +2,7 @@
 
 [![release](https://img.shields.io/badge/release_4.2.0-blue)](https://github.com/nkh0472/apkshellext/releases)
 [![.NET](https://img.shields.io/badge/.NET_Framework-4.8-512BD4)](#从源码构建)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 [English](README.md) | **简体中文**
 
@@ -109,4 +109,7 @@
 
 ## 许可证
 
-[MIT](LICENSE) — Copyright (c) 2015 Jingang Guo, KK；Copyright (c) 2023 1595901624；Copyright (c) 2026 nkh0472。
+本仓库采用双重许可：
+
+- **MITNC-1.0**（[LICENSE](LICENSE)）—— nkh0472 的原创贡献（2026 年起）。
+- **MIT**（[LICENSE-MIT](LICENSE-MIT)）—— 继承自 ApkShellext2 原项目的代码（Copyright (c) 2015 Jingang Guo, KK；Copyright (c) 2023 1595901624）以及 4.2.0 及更早版本（Copyright (c) 2026 nkh0472）。原有版权声明完整保留在 [LICENSE-MIT](LICENSE-MIT) 中。
